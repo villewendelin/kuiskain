@@ -1,0 +1,67 @@
+name: Windows
+
+on:
+  push:
+    paths: ['windows/**', '.github/workflows/windows.yml']
+  pull_request:
+    paths: ['windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Rakenna ja aja testit
+        shell: pwsh
+        run: ./windows/rakenna.ps1 -Testaa
+
+      # Pieni testimalli ja Windowsin oma puheääni: todistaa, että oman koneen tunnistus toimii valmiista exestä.
+      - name: Kokeile oman koneen mallia
+        shell: powershell
+        run: |
+          $t = "$env:RUNNER_TEMP"; curl.exe -sSfL -o "$t\tiny.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin
+          if ((Get-FileHash "$t\tiny.bin" -Algorithm SHA256).Hash -ne 'BE07E048E1E599AD46341C8D2A135645097A538221678B7ACDD1B1919C6E1B21') { throw 'Testimallin tarkistussumma ei tasmaa' }
+          Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          $s.SetOutputToWaveFile("$t\puhe.wav", (New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, 'Sixteen', 'Mono'))); $s.Speak('Hello, this is a short test of speech recognition.'); $s.Dispose()
+          $p = Start-Process windows\tulos\Kuiskain-Windows.exe -ArgumentList '--mallitesti', "$t\tiny.bin", "$t\puhe.wav", 'windows\tulos\mallitesti.txt' -PassThru -Wait; Get-Content windows\tulos\mallitesti.txt -Encoding UTF8
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: Kokeile asennusta ja poistoa
+        shell: pwsh
+        run: |
+          $p = Start-Process windows/tulos/Kuiskain-Windows.exe -ArgumentList '--asennustesti', 'windows\tulos\asennustesti.txt' -PassThru -Wait; Get-Content windows/tulos/asennustesti.txt -Encoding utf8
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: Lataa, asenna, ota käyttöön ja sanele
+        shell: powershell
+        timeout-minutes: 15
+        run: ./windows/koko_polku.ps1
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: kuvat-ja-testit
+          path: |
+            windows/tulos/kuvat
+            windows/tulos/polku
+            windows/tulos/*.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Kuiskain-Windows
+          path: |
+            windows/tulos/Kuiskain-Windows.exe
+            windows/tulos/Kuiskain-Windows.exe.sha256
+          if-no-files-found: error

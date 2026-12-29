@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Kaikki, mikä ei riipu Windowsista. Siksi tämän voi testata missä tahansa. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Kuiskain.Ydin</RootNamespace>
+    <AssemblyName>Kuiskain.Ydin</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Whisper.net" Version="1.9.6" />
+  </ItemGroup>
+</Project>

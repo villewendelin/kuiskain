@@ -1,0 +1,73 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <FontFamily x:Key="Kuvakkeet">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+  <Style x:Key="Fokus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate>
+    <Border Margin="-3" CornerRadius="6" BorderThickness="2" BorderBrush="{DynamicResource TextFillColorPrimaryBrush}" />
+  </ControlTemplate></Setter.Value></Setter></Style>
+
+  <!-- Windows 11:n kytkin. WPF:ssä sellaista ei ole valmiina. -->
+  <Style x:Key="Kytkin" TargetType="CheckBox">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Fokus}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+      <Grid Width="40" Height="20" Background="Transparent">
+        <Border x:Name="Rata" CornerRadius="10" BorderThickness="1" Background="{DynamicResource ControlAltFillColorSecondaryBrush}" BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+        <Ellipse x:Name="Nuppi" Width="12" Height="12" HorizontalAlignment="Left" Margin="4,0,4,0" Fill="{DynamicResource TextFillColorSecondaryBrush}" />
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsChecked" Value="True">
+          <Setter TargetName="Rata" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+          <Setter TargetName="Rata" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+          <Setter TargetName="Nuppi" Property="HorizontalAlignment" Value="Right" />
+          <Setter TargetName="Nuppi" Property="Fill" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+        </Trigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Nuppi" Property="Width" Value="14" /><Setter TargetName="Nuppi" Property="Height" Value="14" /></Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- Sivuvalikon kohta -->
+  <Style x:Key="Sivukohta" TargetType="RadioButton">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Fokus}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+      <Border x:Name="Tausta" CornerRadius="5" Height="38" Background="Transparent">
+        <Grid><Border x:Name="Viiva" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Hidden" /><ContentPresenter Margin="13,0,10,0" VerticalAlignment="Center" /></Grid>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tausta" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" /></Trigger>
+        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Tausta" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" /><Setter TargetName="Viiva" Property="Visibility" Value="Visible" /></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- Pelkkä kuvake ilman reunoja -->
+  <Style x:Key="Kuvakenappi" TargetType="Button">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Fokus}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+    <Setter Property="FontFamily" Value="{StaticResource Kuvakkeet}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+      <Border x:Name="Tausta" CornerRadius="4" Width="30" Height="28" Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tausta" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" /></Trigger>
+        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Tausta" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" /></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- Teksti, jonka voi valita hiirellä -->
+  <Style x:Key="ValittavaTeksti" TargetType="TextBox">
+    <Setter Property="IsReadOnly" Value="True" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="Padding" Value="0" />
+    <Setter Property="IsTabStop" Value="False" /><Setter Property="FontSize" Value="14" /><Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" /><Setter Property="SelectionBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost" Margin="-2,0,0,0" Padding="0" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled" Focusable="False" /></ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- Pitkä lista rakentaa vain näkyvät rivit -->
+  <Style x:Key="Lista" TargetType="ItemsControl">
+    <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" /><Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" /><Setter Property="Focusable" Value="False" />
+    <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></Setter.Value></Setter>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ItemsControl"><ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto" Focusable="False" Padding="{TemplateBinding Padding}"><ItemsPresenter /></ScrollViewer></ControlTemplate></Setter.Value></Setter>
+  </Style>
+</ResourceDictionary>

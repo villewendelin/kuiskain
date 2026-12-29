@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Kuiskain</RootNamespace>
+    <AssemblyName>Kuiskain</AssemblyName>
+    <ApplicationIcon>Resurssit/Kuiskain.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- WPF0001: ThemeMode (Windows 11 -ulkoasu) on merkitty kokeelliseksi. -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003;NETSDK1244</NoWarn>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <!-- Whisperin kirjastot etsitään levyltä runtimes-kansiosta, joten kaikki puretaan yhteen paikkaan. -->
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="Kuiskain.Ydin" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Ydin/Ydin.csproj" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.6" />
+    <Resource Include="Resurssit/Kuiskain.png" />
+    <EmbeddedResource Include="Resurssit/Kuiskain.ico" LogicalName="Kuiskain.ico" />
+    <!-- Sama valepalvelin kuin testeissä: itsetesti ajaa koko kulun ilman nettiä ja avainta. -->
+    <Compile Include="../Testit/Valepalvelin.cs" Link="Testaus/Valepalvelin.cs" />
+    <!-- Microsoftin C++-kirjastot, jotka rakenna.ps1 kopioi Visual Studiosta. Ilman niitä oma malli ei toimi koneessa, josta ne puuttuvat. -->
+    <Content Include="vcruntime/*.dll" Link="vcruntime/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Muiden käyttöjärjestelmien Whisper-kirjastot pois paketista. -->
+  <Target Name="VainWindows" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\','/').StartsWith('runtimes/')) And !$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\','/').StartsWith('runtimes/win-x64/'))" />
+    </ItemGroup>
+  </Target>
+</Project>

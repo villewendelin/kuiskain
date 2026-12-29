@@ -1,0 +1,13 @@
+.DS_Store
+rakennettu/
+julkaisu/
+salaiset/
+secrets/
+*.key
+*.pem
+*.p12
+*.keychain-db
+bin/
+obj/
+.env*
+varamalli*.bin

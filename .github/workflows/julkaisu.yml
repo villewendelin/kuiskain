@@ -1,0 +1,39 @@
+name: Julkaisu
+
+# Tagi v1.3 tekee julkaisun, jossa on aina molemmat tiedostot: README:n latauslinkit ja sovelluksen versiotarkistus tarvitsevat ne samasta versiosta.
+# Mac-levykuva tehdään omalla koneella (mac/tyokalut/levykuva.sh), koska allekirjoitusvarmenne ei ole täällä. Se tuodaan haarassa mac-paketti.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  julkaise:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: mac-paketti
+          path: mac-paketti
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Tarkista Mac-levykuva
+        shell: pwsh
+        run: |
+          $rivi = (Get-Content mac-paketti/Kuiskain-Mac.dmg.sha256 -Raw).Trim() -split '\s+'
+          if ($rivi[1] -ne $env:GITHUB_REF_NAME) { throw "Levykuva on versiota $($rivi[1]), tagi on $env:GITHUB_REF_NAME" }
+          if ((Get-FileHash mac-paketti/Kuiskain-Mac.dmg -Algorithm SHA256).Hash -ne $rivi[0]) { throw 'Levykuvan tarkistussumma ei täsmää' }
+      - name: Rakenna ja testaa Windows-versio
+        shell: pwsh
+        run: ./windows/rakenna.ps1 -Testaa -Versio ($env:GITHUB_REF_NAME.TrimStart('v'))
+      - name: Tee julkaisu
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME mac-paketti/Kuiskain-Mac.dmg windows/tulos/Kuiskain-Windows.exe --verify-tag --title "Kuiskain $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file julkaisutiedote.md
